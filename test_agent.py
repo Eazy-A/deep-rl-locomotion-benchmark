@@ -1,45 +1,30 @@
 import gymnasium as gym
 from stable_baselines3 import PPO
 
+# choose which agent you want
+choice = "walker"
 
-choice = "humanoid"
+agents = {
+    "lander": {"env": "LunarLander-v3", "path": "brains/lunar_lander_v3.zip"},
+    "walker": {"env": "BipedalWalker-v3", "path": "brains/walker_v9.zip"},
+    "humanoid": {"env": "Humanoid-v5", "path": "brains/humanoid_v2.zip"},
+    "cartpole": {"env": "CartPole-v1", "path": "brains/cartpole_brain.zip"}
+}
 
-if choice == "walker":
-    env_id = "BipedalWalker-v3"
-    brain_path = "brains/walker_v9.zip"
-elif choice == "lander":
-    env_id = "LunarLander-v3"
-    brain_path = "brains/lunar_lander_brain"
-elif choice == "cartpole":
-    env_id = "CartPole-v1"
-    brain_path = "brains/cartpole_brain"
-else:
-    env_id = 'Humanoid-v5'
-    brain_path = "brains/humanoid_v2.zip"
+cfg = agents[choice]
 
-env = gym.make(env_id,render_mode="human")
+env = gym.make(cfg["env"], render_mode="human")
+model = PPO.load(cfg["path"])
 
-try:
-    model = PPO.load(brain_path)
-    print(f"Successfully loaded {choice} brain")
-except:
-    print(f"Error: {brain_path}.zip not found")
+if model.observation_space.shape != env.observation_space.shape:
+    print(f"Mismatch! {cfg['path']} does not fit in {cfg['env']}")
+    env.close()
     exit()
 
-obs, info = env.reset()
-score = 0
-
+obs, _ = env.reset()
 while True:
-    # deterministic=True is best for the Walker to see its 'stable' gait
-    action, _states = model.predict(obs, deterministic=True)
-    obs, reward, terminated, truncated, info = env.step(action)
-
-    score += reward
-    print(f"Current Reward: {score:.2f}", end="\r")
+    action, _ = model.predict(obs, deterministic=True)
+    obs, reward, terminated, truncated, _ = env.step(action)
 
     if terminated or truncated:
-        print(f"\nEpisode Over. Final Score: {score:.2f}")
-        score = 0
-        obs, info = env.reset()
-
-env.close()
+        obs, _ = env.reset()

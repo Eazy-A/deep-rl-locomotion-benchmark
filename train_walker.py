@@ -8,7 +8,7 @@ class PostureWrapper(gym.RewardWrapper):
     def reward(self, reward):
         # hull angle: 0 is perfect, anything else is a tilt
         angle = self.env.unwrapped.hull.angle
-        # hull position: Vertical height (y) of the body
+        # hull position: vertical height (y) of the body
         height = self.env.unwrapped.hull.position[1]
 
         # aggressive tilt penalty

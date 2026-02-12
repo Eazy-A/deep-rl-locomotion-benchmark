@@ -1,22 +1,22 @@
 import gymnasium as gym
 from stable_baselines3 import PPO
 import os
-import datetime
 
-if not os.path.exists("brains"):
-    os.makedirs("brains")
-
-# no visuals for max speed
 env = gym.make("LunarLander-v3", render_mode=None)
+old_model_path = "brains/lunar_lander_v2.zip"
+new_model_path = "brains/lunar_lander_v3"
 
-model = PPO("MlpPolicy", env, verbose=1)
+if os.path.exists(old_model_path):
+    print(f"Loading existing brain: {old_model_path}")
+    model = PPO.load(old_model_path, env=env)
+else:
+    print("Old model not found.Creating a new one instead.")
+    model = PPO("MlpPolicy", env, verbose=1)
 
-print("Training the lander...")
-model.learn(total_timesteps=300000)
+print("Continuing training...")
+model.learn(total_timesteps=200000, reset_num_timesteps=False)
 
-timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-filename = f"brains/lander_{timestamp}"
-model.save("brains/lunar_lander_brain")
-print("Successfully saved to brains/lunar_lander_brain.zip")
+model.save(new_model_path)
+print(f"Successfully saved updated brain to {new_model_path}.zip")
 
 env.close()
