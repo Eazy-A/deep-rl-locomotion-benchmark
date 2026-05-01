@@ -6,20 +6,24 @@ import os
 
 class PostureWrapper(gym.RewardWrapper):
     def reward(self, reward):
-        # hull angle: 0 is perfect, anything else is a tilt
-        angle = self.env.unwrapped.hull.angle
-        # hull position: vertical height (y) of the body
-        height = self.env.unwrapped.hull.position[1]
+        hull = self.env.unwrapped.hull
+        angle = hull.angle
+        height = hull.position[1]
 
-        # aggressive tilt penalty
-        tilt_penalty = abs(angle) * 5.0
+        # 1. Smooth Tilt Penalty (Squared penalties often work better)
+        # This punishes small tilts lightly and large tilts heavily.
+        tilt_penalty = (angle ** 2) * 10.0
 
-        # height bonus
-        height_bonus = 0.0
-        if height > 1.1:
-            height_bonus = 0.2
+        # 2. Smooth Height Bonus
+        # Instead of an 'if', give more reward the higher it stays.
+        # Assuming 1.1 is the 'target' height:
+        height_bonus = max(0, height - 0.5) * 5.0
 
-        return reward - tilt_penalty + height_bonus
+        # 3. Survival Bonus
+        # A small constant reward for every step the episode hasn't ended.
+        survival_bonus = 0.1
+
+        return reward + survival_bonus + height_bonus - tilt_penalty
 
 def make_env():
    env = gym.make("BipedalWalker-v3")
@@ -31,25 +35,24 @@ if __name__ == "__main__":
     if not os.path.exists("brains"):
         os.makedirs("brains")
 
-    # 8 parallel environments
-    num_cpu = 8
+    num_cpu = 10
     env = SubprocVecEnv([make_env for _ in range(num_cpu)])
 
     load_existing = True
 
     if load_existing:
-        model_path = "brains/walker_v8.zip"
+        model_path = "brains/walker_v13.zip"
         model = PPO.load(model_path, env=env, verbose=1)
         print(f"Resuming training from {model_path}...")
     else:
         model = PPO("MlpPolicy", env, verbose=1)
-        print("Starting fresh training with 8 parallel cores...")
+        print("Starting fresh training with 10 parallel cores...")
 
-    total_steps = 200000
+    total_steps = 100000
     model.learn(total_timesteps=total_steps)
 
-    model.save("brains/walker_v9")
+    model.save("brains/walker_v13")
 
-    print(f"Training Complete! Saved to: brains/walker_v9")
+    print(f"Training Complete! Saved to: brains/walker_v14")
 
     env.close()

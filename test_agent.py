@@ -2,11 +2,11 @@ import gymnasium as gym
 from stable_baselines3 import PPO
 
 # choose which agent you want
-choice = "walker"
+choice = "cartpole"
 
 agents = {
     "lander": {"env": "LunarLander-v3", "path": "brains/lunar_lander_v3.zip"},
-    "walker": {"env": "BipedalWalker-v3", "path": "brains/walker_v9.zip"},
+    "walker": {"env": "BipedalWalker-v3", "path": "brains/walker_v13.zip"},
     "humanoid": {"env": "Humanoid-v5", "path": "brains/humanoid_v2.zip"},
     "cartpole": {"env": "CartPole-v1", "path": "brains/cartpole_brain.zip"}
 }

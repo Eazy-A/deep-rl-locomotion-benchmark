@@ -3,8 +3,8 @@ from stable_baselines3 import PPO
 import os
 
 env = gym.make("LunarLander-v3", render_mode=None)
-old_model_path = "brains/lunar_lander_v2.zip"
-new_model_path = "brains/lunar_lander_v3"
+old_model_path = "brains/lunar_lander_v3.zip"
+new_model_path = "brains/lunar_lander_v4"
 
 if os.path.exists(old_model_path):
     print(f"Loading existing brain: {old_model_path}")
@@ -14,7 +14,7 @@ else:
     model = PPO("MlpPolicy", env, verbose=1)
 
 print("Continuing training...")
-model.learn(total_timesteps=200000, reset_num_timesteps=False)
+model.learn(total_timesteps=2000000, reset_num_timesteps=False)
 
 model.save(new_model_path)
 print(f"Successfully saved updated brain to {new_model_path}.zip")
